@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daylight — Sun Tracker</title>
+  <meta name="description" content="Track the sun's journey across your sky. Sunrise, sunset, golden hour, and twilight times.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Sky gradient background -->
+    <div class="sky" id="sky"></div>
+
+    <!-- Sun path visualization -->
+    <div class="sun-container">
+      <svg class="sun-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:rgba(255,255,255,0.2)" />
+            <stop offset="50%" style="stop-color:rgba(255,255,255,0.5)" />
+            <stop offset="100%" style="stop-color:rgba(255,255,255,0.6)" />
+          </linearGradient>
+        </defs>
+        <!-- Sun arc path (traced portion) -->
+        <path id="sunArcTraced" class="sun-arc-traced" d="" fill="none" stroke="url(#pathGradient)" stroke-width="0.4" stroke-linecap="round"/>
+        <!-- Full arc (faint guide) -->
+        <path id="sunArcFull" class="sun-arc-full" d="" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="0.25" stroke-dasharray="1,1"/>
+      </svg>
+
+      <!-- The Sun -->
+      <div class="sun" id="sun">
+        <div class="sun-core"></div>
+        <div class="sun-glow"></div>
+        <div class="sun-rays"></div>
+      </div>
+    </div>
+
+    <!-- Minimalist landscape -->
+    <div class="landscape">
+      <svg class="landscape-svg" viewBox="0 0 1440 200" preserveAspectRatio="none">
+        <!-- Distant mountains -->
+        <path class="mountain mountain-far" d="M0,200 L0,140 Q60,100 120,130 Q180,90 240,120 Q320,60 400,110 Q480,80 560,100 Q640,50 720,90 Q800,70 880,100 Q960,40 1040,80 Q1120,60 1200,100 Q1280,80 1360,120 Q1400,100 1440,130 L1440,200 Z"/>
+        <!-- Mid mountains -->
+        <path class="mountain mountain-mid" d="M0,200 L0,160 Q100,120 200,150 Q300,100 400,140 Q500,110 600,130 Q700,90 800,120 Q900,100 1000,140 Q1100,120 1200,150 Q1300,130 1440,160 L1440,200 Z"/>
+        <!-- Near hills -->
+        <path class="mountain mountain-near" d="M0,200 L0,170 Q120,150 240,165 Q360,145 480,160 Q600,140 720,155 Q840,145 960,160 Q1080,150 1200,165 Q1320,155 1440,170 L1440,200 Z"/>
+        <!-- Ground -->
+        <rect class="ground" x="0" y="180" width="1440" height="20"/>
+      </svg>
+    </div>
+
+    <!-- Content overlay -->
+    <main class="content">
+      <!-- Header with location -->
+      <header class="header">
+        <div class="location" id="location">
+          <span class="location-icon">◉</span>
+          <span class="location-text" id="locationText">Locating...</span>
+        </div>
+        <time class="current-time" id="currentTime">--:--</time>
+      </header>
+
+      <!-- Main sun info -->
+      <section class="hero">
+        <p class="hero-label" id="heroLabel">Current Sun</p>
+        <h1 class="hero-title" id="heroTitle">--</h1>
+        <p class="hero-subtitle" id="heroSubtitle">Loading sun data...</p>
+      </section>
+
+      <!-- Progress bar -->
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-marker" id="progressMarker"></div>
+        </div>
+        <div class="progress-labels">
+          <span id="sunriseTime">--:--</span>
+          <span class="progress-percent" id="progressPercent">--%</span>
+          <span id="sunsetTime">--:--</span>
+        </div>
+      </div>
+
+      <!-- Time cards -->
+      <section class="time-grid">
+        <article class="time-card">
+          <span class="time-card-icon">☀</span>
+          <div class="time-card-content">
+            <h3 class="time-card-label">Sunrise</h3>
+            <p class="time-card-value" id="cardSunrise">--:--</p>
+          </div>
+        </article>
+        <article class="time-card">
+          <span class="time-card-icon">◐</span>
+          <div class="time-card-content">
+            <h3 class="time-card-label">Solar Noon</h3>
+            <p class="time-card-value" id="cardNoon">--:--</p>
+          </div>
+        </article>
+        <article class="time-card">
+          <span class="time-card-icon">☾</span>
+          <div class="time-card-content">
+            <h3 class="time-card-label">Sunset</h3>
+            <p class="time-card-value" id="cardSunset">--:--</p>
+          </div>
+        </article>
+        <article class="time-card">
+          <span class="time-card-icon">◷</span>
+          <div class="time-card-content">
+            <h3 class="time-card-label">Day Length</h3>
+            <p class="time-card-value" id="cardDayLength">--h --m</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Golden hour & Twilight -->
+      <section class="twilight-section">
+        <h2 class="section-title">Golden Hour & Twilight</h2>
+        <div class="twilight-grid">
+          <div class="twilight-item">
+            <span class="twilight-dot dawn"></span>
+            <div class="twilight-info">
+              <span class="twilight-label">Morning Golden Hour</span>
+              <span class="twilight-value" id="goldenMorning">--:-- – --:--</span>
+            </div>
+          </div>
+          <div class="twilight-item">
+            <span class="twilight-dot dusk"></span>
+            <div class="twilight-info">
+              <span class="twilight-label">Evening Golden Hour</span>
+              <span class="twilight-value" id="goldenEvening">--:-- – --:--</span>
+            </div>
+          </div>
+          <div class="twilight-item">
+            <span class="twilight-dot civil"></span>
+            <div class="twilight-info">
+              <span class="twilight-label">Civil Twilight</span>
+              <span class="twilight-value" id="civilTwilight">--:-- – --:--</span>
+            </div>
+          </div>
+          <div class="twilight-item">
+            <span class="twilight-dot nautical"></span>
+            <div class="twilight-info">
+              <span class="twilight-label">Nautical Twilight</span>
+              <span class="twilight-value" id="nauticalTwilight">--:-- – --:--</span>
+            </div>
+          </div>
+          <div class="twilight-item">
+            <span class="twilight-dot astronomical"></span>
+            <div class="twilight-info">
+              <span class="twilight-label">Astronomical Twilight</span>
+              <span class="twilight-value" id="astroTwilight">--:-- – --:--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>Sun calculations based on your location</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- SunCalc library for astronomical calculations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
